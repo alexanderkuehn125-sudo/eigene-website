@@ -7,9 +7,14 @@ import type { Photo } from "@/routes/ausstellung";
 interface CuratorRouletteProps {
   photos: Photo[];
   mobileInline?: boolean;
+  visible?: boolean;
 }
 
-export function CuratorRoulette({ photos, mobileInline = false }: CuratorRouletteProps) {
+export function CuratorRoulette({
+  photos,
+  mobileInline = false,
+  visible = true,
+}: CuratorRouletteProps) {
   const [mounted, setMounted] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [critique, setCritique] = useState<string | null>(null);
@@ -190,16 +195,20 @@ Gib AUSSCHLIESSLICH valides JSON zurück, ohne Markdown-Formatierung (wie \`\`\`
       {(() => {
         const buttonContent = (
           <div 
+            aria-hidden={!mobileInline && !visible}
             className={
               mobileInline 
                 ? "flex flex-col items-center w-full mb-6 pointer-events-none md:hidden" 
-                : "fixed bottom-6 right-6 md:bottom-6 md:right-6 z-[90] flex-col items-end gap-4 pointer-events-none hidden md:flex"
+                : `fixed bottom-6 right-6 md:bottom-6 md:right-6 z-[90] flex-col items-end gap-4 pointer-events-none hidden md:flex transition-all duration-500 ease-out ${
+                    visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+                  }`
             }
           >
             <button
               onClick={handleSurpriseMe}
-              disabled={isAnalyzing || showCritique}
-              className="pointer-events-auto group relative flex items-center overflow-hidden rounded-full border border-white/20 p-2.5 md:p-4 text-[#EFECE4] transition-all hover:border-white/40 focus:outline-none disabled:opacity-50 cursor-none shrink-0"
+              disabled={isAnalyzing || showCritique || (!mobileInline && !visible)}
+              tabIndex={!mobileInline && !visible ? -1 : 0}
+              className={`${!mobileInline && !visible ? "pointer-events-none" : "pointer-events-auto"} group relative flex items-center overflow-hidden rounded-full border border-white/20 p-2.5 md:p-4 text-[#EFECE4] transition-all hover:border-white/40 focus:outline-none disabled:opacity-50 cursor-none shrink-0`}
             >
               {/* Smooth Glowing Pulse */}
               <motion.div
