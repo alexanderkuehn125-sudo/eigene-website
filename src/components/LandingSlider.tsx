@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ContactForm } from "@/components/ContactForm";
 import { motion, AnimatePresence, animate } from "framer-motion";
@@ -24,6 +24,7 @@ import doVertical from "@/assets/manhattan-21-vertical.jpg";
 export function LandingSlider() {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const beSideRef = useRef<HTMLDivElement>(null);
   const doSideRef = useRef<HTMLDivElement>(null);
@@ -124,16 +125,20 @@ export function LandingSlider() {
   const goSide = (side: "be" | "do") => {
     if (isNavigating) return;
     setIsNavigating(true);
-    
+
+    const targetRoute = side === "be" ? "/portfolio" : "/ausstellung";
+    // Route bereits während der Slider-Animation vorladen für nahtlosen Übergang
+    void router.preloadRoute({ to: targetRoute }).catch(() => {});
+
     const targetPct = side === "be" ? 100 : 0;
-    
+
     animate(pct, targetPct, {
       duration: 1.7,
       ease: "easeInOut",
       onUpdate: (latest) => setPct(latest),
       onComplete: () => {
         setTimeout(() => {
-          void navigate({ to: side === "be" ? "/portfolio" : "/ausstellung" });
+          void navigate({ to: targetRoute });
         }, 150);
       }
     });

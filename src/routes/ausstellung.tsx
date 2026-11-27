@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import type { ImgHTMLAttributes } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -6,6 +6,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ImpressumContent } from "@/components/ImpressumContent";
 import { CuratorRoulette } from "@/components/CuratorRoulette";
 import { ContactForm } from "@/components/ContactForm";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const Route = createFileRoute("/ausstellung")({
   head: () => ({
@@ -15,12 +17,6 @@ export const Route = createFileRoute("/ausstellung")({
         name: "description",
         content:
           "Eine persönliche fotografische Ausstellung von Alexander Kühn — Architektur, Street und Details.",
-      },
-      {
-        tagName: "style",
-        content: `
-          @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap');
-        `,
       },
     ],
   }),
@@ -33,6 +29,8 @@ export type Photo = {
   title: string;
   caption: string;
   category: string;
+  width: number;
+  height: number;
   span?: "tall" | "wide" | "square";
   originalIndex: number;
 };
@@ -45,6 +43,84 @@ export const CATEGORIES: readonly ("Alle" | PhotoCategory)[] = [
   "Street",
   "Details",
 ];
+
+// Exakte, EXIF-korrigierte Abmessungen [width, height] aller 74 Fotos für 0 Layout-Shifts (CLS = 0)
+const PHOTO_DIMENSIONS: Record<string, [number, number]> = {
+  "2007_03060284 2.jpeg": [2000, 1393],
+  "2008_02050072.jpeg": [1114, 2000],
+  "DC NYC 289.jpeg": [2000, 1243],
+  "DC NYC 387 2.jpeg": [710, 2000],
+  "DSCF0023.jpeg": [2000, 859],
+  "DSCF0029.jpeg": [1383, 2000],
+  "DSCF0030.jpeg": [1333, 2000],
+  "DSCF0033.jpeg": [1133, 2000],
+  "DSCF0036.jpeg": [1314, 2000],
+  "DSCF0269.jpeg": [2000, 495],
+  "DSCF0284.jpeg": [2000, 1212],
+  "DSCF0285.jpeg": [1107, 2000],
+  "DSCF0415.jpeg": [2000, 802],
+  "DSCF0589.jpeg": [2000, 951],
+  "DSCF0591.jpeg": [2000, 1079],
+  "DSCF9010.jpeg": [2000, 719],
+  "DSCF9014.jpeg": [2000, 678],
+  "DSCF9123.jpeg": [683, 2000],
+  "DSCF9133.jpeg": [2000, 1079],
+  "DSCF9137.jpeg": [1176, 2000],
+  "DSCF9153.jpeg": [2000, 1007],
+  "DSCF9155.jpeg": [2000, 820],
+  "DSCF9241.jpeg": [2000, 524],
+  "DSCF9246.jpeg": [2000, 1091],
+  "DSC_0001 30.jpeg": [2000, 930],
+  "DSC_0004 48.jpeg": [1257, 2000],
+  "DSC_0011 6.jpeg": [2000, 1030],
+  "DSC_0014 26.jpeg": [1217, 2000],
+  "DSC_0019 39.jpeg": [1274, 2000],
+  "DSC_0024 26.jpeg": [2000, 481],
+  "DSC_0027 38.jpeg": [2000, 739],
+  "DSC_0032 18.jpeg": [2000, 1339],
+  "DSC_0032 7.jpeg": [1244, 2000],
+  "DSC_0034 32.jpeg": [2000, 812],
+  "DSC_0038 11.jpeg": [1260, 2000],
+  "DSC_0043 23.jpeg": [1339, 2000],
+  "DSC_0051 18.jpeg": [2000, 767],
+  "DSC_0051 20.jpeg": [1339, 2000],
+  "DSC_0052 16.jpeg": [2000, 1024],
+  "DSC_0052 6.jpeg": [2000, 612],
+  "DSC_0054 12.jpeg": [1339, 2000],
+  "DSC_0059 30.jpeg": [2000, 950],
+  "DSC_0062 23.jpeg": [2000, 1051],
+  "DSC_0064 28.jpeg": [2000, 977],
+  "DSC_0067 13.jpeg": [933, 2000],
+  "DSC_0074 10.jpeg": [2000, 1568],
+  "DSC_0079 8.jpeg": [2000, 507],
+  "DSC_0080 16.jpeg": [2000, 862],
+  "DSC_0095 13.jpeg": [2000, 801],
+  "DSC_0097 19.jpeg": [2000, 1064],
+  "DSC_0099 19.jpeg": [2000, 757],
+  "DSC_0102 18.jpeg": [1339, 2000],
+  "DSC_0117 13.jpeg": [2000, 980],
+  "DSC_0134 11.jpeg": [2000, 993],
+  "DSC_0140 9.jpeg": [1339, 2000],
+  "DSC_0174.jpeg": [2000, 1262],
+  "DSC_0184 2.jpeg": [1142, 2000],
+  "DSC_0206 4.jpeg": [2000, 887],
+  "DSC_0213 4.jpeg": [2000, 841],
+  "DSC_0225 2.jpeg": [1156, 2000],
+  "DSC_0268 3.jpeg": [2000, 1533],
+  "DSC_0341.jpeg": [1194, 2000],
+  "Havei Bras.png": [3559, 1497],
+  "IMGP0054 2.jpeg": [1501, 2000],
+  "IMG_8116.jpeg": [1225, 2000],
+  "Isma Haus.png": [3694, 4022],
+  "JB.png": [3858, 5657],
+  "NYC 489 (30).jpeg": [1619, 2000],
+  "NYC 489 (309) 2.jpeg": [1588, 2000],
+  "NYC 489 (477).jpeg": [1582, 2000],
+  "Parken_web.jpeg": [1262, 2000],
+  "basketball.jpeg": [1190, 2000],
+  "bodyofsteel 2.jpeg": [2000, 1358],
+  "rom_2007_085.jpeg": [2000, 351],
+};
 
 // Inhaltlich kuratierte Zuordnung aller 74 Ausstellungsfotos nach Dateiname
 // Regel: "Street" = Straße sichtbar oder direkt draußen auf der Straße fotografiert (keine Innenräume).
@@ -141,6 +217,7 @@ let photos: Photo[] = Object.entries(imageModules)
     const filename = path.split("/").pop() || `foto-${index}`;
     const title = filename.split(".")[0].replace(/[-_]/g, " ") || `Foto ${index + 1}`;
     const category: PhotoCategory = PHOTO_CATEGORIES[filename] ?? "Details";
+    const [width, height] = PHOTO_DIMENSIONS[filename] ?? [1600, 1200];
 
     return {
       id: `p${index}`,
@@ -148,6 +225,8 @@ let photos: Photo[] = Object.entries(imageModules)
       title: title,
       caption: title,
       category: category,
+      width,
+      height,
       span: "tall" as const,
       originalIndex: index,
     };
@@ -172,9 +251,10 @@ photos = reorderedPhotos;
 
 type LazyImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "loading"> & {
   eager?: boolean;
+  highPriority?: boolean;
 };
 
-function LazyImage({ eager, className = "", onLoad, ...rest }: LazyImageProps) {
+function LazyImage({ eager, highPriority, className = "", onLoad, ...rest }: LazyImageProps) {
   const [loaded, setLoaded] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
 
@@ -202,9 +282,9 @@ function LazyImage({ eager, className = "", onLoad, ...rest }: LazyImageProps) {
       ref={ref}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      fetchPriority={eager ? "high" : "auto"}
+      fetchPriority={highPriority ? "high" : "auto"}
       draggable={false}
-      className={`${className} transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
+      className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
       onLoad={(e) => {
         setLoaded(true);
         onLoad?.(e);
@@ -226,51 +306,16 @@ interface MasonryCardProps {
   photo: Photo;
   index: number;
   total: number;
-  gap: number;
   onOpen: (id: string) => void;
 }
 
-function MasonryCard({ photo, index, total, gap, onOpen }: MasonryCardProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [rowSpan, setRowSpan] = useState<number>(360);
-
-  const measure = useCallback(() => {
-    const el = contentRef.current;
-    if (!el) return;
-    const height = Math.ceil(el.getBoundingClientRect().height);
-    if (height > 0) {
-      setRowSpan(height + gap);
-    }
-  }, [gap]);
-
-  useEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    measure();
-
-    const observer = new ResizeObserver(() => {
-      measure();
-    });
-    observer.observe(el);
-
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
-
+function MasonryCard({ photo, index, total, onOpen }: MasonryCardProps) {
   const numLabel = `${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
 
   return (
-    <article
-      id={photo.id}
-      style={{ gridRowEnd: `span ${rowSpan}` }}
-      className="min-w-0"
-    >
+    <article id={photo.id} data-masonry-item className="min-w-0">
       <div
-        ref={contentRef}
+        data-masonry-content
         role="button"
         tabIndex={0}
         onClick={() => onOpen(photo.id)}
@@ -283,13 +328,18 @@ function MasonryCard({ photo, index, total, gap, onOpen }: MasonryCardProps) {
         onPointerEnter={() => preloadImage(photo.src)}
         className="rp-card group block w-full cursor-pointer focus:outline-none md:cursor-none cursor-trigger-zoom"
       >
-        <div className="relative w-full overflow-hidden bg-[#141312]">
+        <div
+          className="relative w-full overflow-hidden bg-[#141312]"
+          style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+        >
           <LazyImage
             src={photo.src}
             alt={`Ausstellungsfoto ${numLabel}`}
-            eager={index < 12}
-            onLoad={measure}
-            className="rp-card-img block w-full h-auto"
+            width={photo.width}
+            height={photo.height}
+            eager={index < 8}
+            highPriority={index < 4}
+            className="rp-card-img block h-full w-full object-cover"
           />
 
           {/* Hover-Tags links unten im Rose-Pistola-Stil, in Original-Roboto */}
@@ -315,19 +365,71 @@ function DoPage() {
   const [modalOpen, setModalOpen] = useState<"kontakt" | "impressum" | null>(null);
   const [activeCategory, setActiveCategory] = useState("Alle");
   const [mounted, setMounted] = useState(false);
-  const [gap, setGap] = useState(12);
   const [isAtBottom, setIsAtBottom] = useState(false);
+  const gridRef = useRef<HTMLElement>(null);
   const footerSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
-    const updateGap = () => {
-      setGap(window.innerWidth <= 600 ? 6 : 12);
-    };
-    updateGap();
-    window.addEventListener("resize", updateGap);
-    return () => window.removeEventListener("resize", updateGap);
   }, []);
+
+  const filteredPhotos = useMemo(() => {
+    return activeCategory === "Alle" ? photos : photos.filter((p) => p.category === activeCategory);
+  }, [activeCategory]);
+
+  // Vor dem allerersten Paint sofort auf Seitenanfang springen (kein sichtbarer Scroll-Sprung beim Wechsel von /portfolio)
+  useIsomorphicLayoutEffect(() => {
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
+
+  // Eine einzige, gebündelte Masonry-Messung vor dem Paint + 1 gemeinsamer ResizeObserver (0 React Re-Renders, CLS = 0)
+  useIsomorphicLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    let rafId = 0;
+
+    const layoutMasonry = () => {
+      const gap = window.innerWidth <= 600 ? 6 : 12;
+      const items = grid.querySelectorAll<HTMLElement>("[data-masonry-item]");
+      const heights: number[] = new Array(items.length);
+
+      // Phase 1: alle Höhen in einem Rutsch lesen (vermeidet Layout-Thrashing)
+      for (let i = 0; i < items.length; i++) {
+        const content = items[i].firstElementChild as HTMLElement | null;
+        heights[i] = content ? Math.ceil(content.getBoundingClientRect().height) : 0;
+      }
+
+      // Phase 2: alle gridRowEnd-Spans in einem Rutsch schreiben
+      for (let i = 0; i < items.length; i++) {
+        if (heights[i] > 0) {
+          items[i].style.gridRowEnd = `span ${heights[i] + gap}`;
+        }
+      }
+    };
+
+    // Sofort synchron vor dem ersten Paint ausführen — dank fester aspectRatio bereits pixelgenau!
+    layoutMasonry();
+
+    const scheduleLayout = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(layoutMasonry);
+    };
+
+    const observer = new ResizeObserver(scheduleLayout);
+    observer.observe(grid);
+    window.addEventListener("resize", scheduleLayout);
+    document.fonts?.ready.then(scheduleLayout).catch(() => {});
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener("resize", scheduleLayout);
+    };
+  }, [filteredPhotos]);
 
   useEffect(() => {
     const el = footerSentinelRef.current;
@@ -336,23 +438,11 @@ function DoPage() {
       ([entry]) => {
         setIsAtBottom(entry.isIntersecting);
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, [activeCategory]);
-
-  const filteredPhotos = useMemo(() => {
-    return activeCategory === "Alle" ? photos : photos.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
-
-  // Zwingt den Browser, beim Neuladen (F5 / Refresh) wieder ganz oben zu starten
-  useEffect(() => {
-    if ("scrollRestoration" in history) {
-      history.scrollRestoration = "manual";
-    }
-    window.scrollTo(0, 0);
-  }, []);
 
   const active = filteredPhotos.find((p) => p.id === openId);
 
@@ -371,7 +461,7 @@ function DoPage() {
       if (p) preloadImage(p.src);
       setOpenId(id);
     },
-    [filteredPhotos]
+    [filteredPhotos],
   );
 
   useEffect(() => {
@@ -383,14 +473,17 @@ function DoPage() {
     return () => document.removeEventListener("keydown", onKey);
   }, [modalOpen]);
 
-  const navigateLightbox = (dir: 1 | -1) => {
-    setOpenId((prev) => {
-      if (!prev) return prev;
-      const idx = filteredPhotos.findIndex((p) => p.id === prev);
-      if (idx < 0) return prev;
-      return filteredPhotos[(idx + dir + filteredPhotos.length) % filteredPhotos.length].id;
-    });
-  };
+  const navigateLightbox = useCallback(
+    (dir: 1 | -1) => {
+      setOpenId((prev) => {
+        if (!prev) return prev;
+        const idx = filteredPhotos.findIndex((p) => p.id === prev);
+        if (idx < 0) return prev;
+        return filteredPhotos[(idx + dir + filteredPhotos.length) % filteredPhotos.length].id;
+      });
+    },
+    [filteredPhotos],
+  );
 
   useEffect(() => {
     if (!openId) return;
@@ -401,7 +494,7 @@ function DoPage() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [openId, filteredPhotos]);
+  }, [openId, navigateLightbox]);
 
   return (
     <main
@@ -450,7 +543,7 @@ function DoPage() {
         }
 
         .rp-card-img {
-          transition: filter 0.25s ease, opacity 0.5s ease;
+          transition: filter 0.25s ease, opacity 0.3s ease;
         }
 
         .rp-card:hover .rp-card-img {
@@ -508,7 +601,7 @@ function DoPage() {
           color: #EFECE4;
         }
 
-        /* Vorschlag 3: Gedämpftes Ocker / Warmes Gelb (#E6D35C) im weichen Airbrush-Glow */
+        /* Gedämpftes Ocker / Warmes Gelb (#E6D35C) im weichen Airbrush-Glow */
         .rp-ochre-nav {
           display: inline-flex;
           align-items: center;
@@ -560,23 +653,17 @@ function DoPage() {
       <div className="relative z-10 flex min-h-screen w-full flex-col pt-5 pb-5 md:pt-8 md:pb-8">
         {/* Header bündig mit den Außenkanten des vollflächigen Grids */}
         <header className="flex w-full items-center justify-between px-3 pt-1 relative z-50">
-          <Link
-            to="/"
-            className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]"
-          >
+          <Link to="/" className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]">
             ← Start
           </Link>
-          <Link
-            to="/portfolio"
-            className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]"
-          >
+          <Link to="/portfolio" className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]">
             Portfolio →
           </Link>
         </header>
 
-        {/* Original Titel & Filter (Jost & Roboto exakt wie Online-Original) */}
+        {/* Titel & Filter (sofort sichtbar mit dem Seitenübergang, kein verzögertes Nachspringen) */}
         <section className="mx-auto mt-6 mb-10 md:mt-8 md:mb-14 flex max-w-6xl justify-center px-6 md:px-12 relative z-50">
-          <FadeIn>
+          <div>
             <h1
               className="text-4xl md:text-5xl lg:text-6xl text-center leading-tight tracking-wide"
               style={{
@@ -604,18 +691,21 @@ function DoPage() {
                 </button>
               ))}
             </div>
-          </FadeIn>
+          </div>
         </section>
 
-        {/* Rose-Pistola 3-Spalten-Masonry (85% Breite, 12px Fuge) */}
-        <section className="rp-masonry relative z-10" aria-label="Fotografie-Ausstellung">
+        {/* Vollflächiges 4-Spalten-Masonry mit festen Proportionen (CLS = 0) */}
+        <section
+          ref={gridRef}
+          className="rp-masonry relative z-10"
+          aria-label="Fotografie-Ausstellung"
+        >
           {filteredPhotos.map((p, i) => (
             <MasonryCard
               key={`${activeCategory}-${p.id}`}
               photo={p}
               index={i}
               total={filteredPhotos.length}
-              gap={gap}
               onOpen={openPhoto}
             />
           ))}
@@ -717,7 +807,7 @@ function DoPage() {
               </motion.div>
             )}
           </AnimatePresence>,
-          document.body
+          document.body,
         )}
 
       {/* Lightbox im React Portal (Original) */}
@@ -769,7 +859,10 @@ function DoPage() {
                         <LazyImage
                           src={active.src}
                           alt={active.title}
+                          width={active.width}
+                          height={active.height}
                           eager
+                          highPriority
                           className="block max-h-[90vh] max-w-[90vw] w-auto h-auto object-contain md:cursor-none cursor-trigger-close"
                           onClick={() => setOpenId(null)}
                         />
@@ -806,7 +899,7 @@ function DoPage() {
               </motion.div>
             )}
           </AnimatePresence>,
-          document.body
+          document.body,
         )}
 
       <CustomCursor />
@@ -816,47 +909,6 @@ function DoPage() {
         <CuratorRoulette photos={photos} visible={isAtBottom} />
       </div>
     </main>
-  );
-}
-
-function FadeIn({
-  children,
-  className = "",
-  style = {},
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-  delay?: number;
-}) {
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "150px", threshold: 0.01 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={`${className} transition-all duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-      }`}
-      style={{ ...style, transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
   );
 }
 
@@ -982,6 +1034,6 @@ function CustomCursor() {
         />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
