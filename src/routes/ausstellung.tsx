@@ -654,7 +654,7 @@ function DoPage() {
         {/* Header bündig mit den Außenkanten des vollflächigen Grids */}
         <header className="flex w-full items-center justify-between px-3 pt-1 relative z-50">
           <Link to="/" className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]">
-            ← Start
+            ← Startseite
           </Link>
           <Link to="/portfolio" className="rp-ochre-nav text-[10px] uppercase tracking-[0.3em]">
             Portfolio →
