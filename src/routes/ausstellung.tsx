@@ -341,15 +341,9 @@ function MasonryCard({ photo, index, total, onOpen }: MasonryCardProps) {
             highPriority={index < 4}
             className="rp-card-img block h-full w-full object-cover"
           />
-
-          {/* Hover-Tags links unten im Rose-Pistola-Stil, in Original-Roboto */}
-          <div className="rp-card-tags pointer-events-none absolute bottom-3 left-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="rp-tag">{photo.category}</span>
-            <span className="rp-tag">{numLabel}</span>
-          </div>
         </div>
 
-        {/* Bündiger Balken direkt unter dem Bild (invertiert bei Hover) */}
+        {/* Bündiger grauer Balken direkt unter dem Bild mit Nummerierung */}
         <div className="rp-card-bar">
           <span>
             {numLabel} · {photo.category}
@@ -543,41 +537,7 @@ function DoPage() {
         }
 
         .rp-card-img {
-          transition: filter 0.25s ease, opacity 0.3s ease;
-        }
-
-        .rp-card:hover .rp-card-img {
-          filter: blur(4px);
-        }
-
-        .rp-card-tags {
-          opacity: 0;
-          transition: opacity 0.25s ease;
-        }
-
-        .rp-card:hover .rp-card-tags {
-          opacity: 1;
-        }
-
-        .rp-tag {
-          display: inline-flex;
-          align-items: center;
-          height: 12px;
-          padding: 0 6px;
-          border-radius: 6px;
-          background-color: #000000;
-          color: #EFECE4;
-          font-family: 'Roboto', sans-serif;
-          font-weight: 400;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.2em;
-          line-height: 1;
-          white-space: nowrap;
-          box-shadow:
-            0 0 4px #000000,
-            0 0 8px #000000,
-            0 0 16px #000000;
+          transition: opacity 0.3s ease;
         }
 
         .rp-card-bar {
@@ -593,12 +553,6 @@ function DoPage() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .rp-card:hover .rp-card-bar {
-          background-color: #000000;
-          color: #EFECE4;
         }
 
         /* Gedämpftes Ocker / Warmes Gelb (#E6D35C) im weichen Airbrush-Glow */

@@ -9,18 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
-import { Route as AusstellungRouteImport } from './routes/ausstellung'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PortfolioUeberMichRouteImport } from './routes/portfolio.ueber-mich'
-import { Route as PortfolioSkillsRouteImport } from './routes/portfolio.skills'
-import { Route as PortfolioReferenzenRouteImport } from './routes/portfolio.referenzen'
-import { Route as PortfolioKontaktRouteImport } from './routes/portfolio.kontakt'
+import { Route as AusstellungRouteImport } from './routes/ausstellung'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PortfolioImpressumRouteImport } from './routes/portfolio.impressum'
+import { Route as PortfolioKontaktRouteImport } from './routes/portfolio.kontakt'
+import { Route as PortfolioReferenzenRouteImport } from './routes/portfolio.referenzen'
+import { Route as PortfolioSkillsRouteImport } from './routes/portfolio.skills'
+import { Route as PortfolioUeberMichRouteImport } from './routes/portfolio.ueber-mich'
 
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AusstellungRoute = AusstellungRouteImport.update({
@@ -28,24 +28,14 @@ const AusstellungRoute = AusstellungRouteImport.update({
   path: '/ausstellung',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortfolioUeberMichRoute = PortfolioUeberMichRouteImport.update({
-  id: '/ueber-mich',
-  path: '/ueber-mich',
-  getParentRoute: () => PortfolioRoute,
-} as any)
-const PortfolioSkillsRoute = PortfolioSkillsRouteImport.update({
-  id: '/skills',
-  path: '/skills',
-  getParentRoute: () => PortfolioRoute,
-} as any)
-const PortfolioReferenzenRoute = PortfolioReferenzenRouteImport.update({
-  id: '/referenzen',
-  path: '/referenzen',
+const PortfolioImpressumRoute = PortfolioImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
   getParentRoute: () => PortfolioRoute,
 } as any)
 const PortfolioKontaktRoute = PortfolioKontaktRouteImport.update({
@@ -53,9 +43,19 @@ const PortfolioKontaktRoute = PortfolioKontaktRouteImport.update({
   path: '/kontakt',
   getParentRoute: () => PortfolioRoute,
 } as any)
-const PortfolioImpressumRoute = PortfolioImpressumRouteImport.update({
-  id: '/impressum',
-  path: '/impressum',
+const PortfolioReferenzenRoute = PortfolioReferenzenRouteImport.update({
+  id: '/referenzen',
+  path: '/referenzen',
+  getParentRoute: () => PortfolioRoute,
+} as any)
+const PortfolioSkillsRoute = PortfolioSkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => PortfolioRoute,
+} as any)
+const PortfolioUeberMichRoute = PortfolioUeberMichRouteImport.update({
+  id: '/ueber-mich',
+  path: '/ueber-mich',
   getParentRoute: () => PortfolioRoute,
 } as any)
 
@@ -131,11 +131,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/portfolio': {
-      id: '/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof PortfolioRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ausstellung': {
@@ -145,32 +145,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AusstellungRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portfolio/ueber-mich': {
-      id: '/portfolio/ueber-mich'
-      path: '/ueber-mich'
-      fullPath: '/portfolio/ueber-mich'
-      preLoaderRoute: typeof PortfolioUeberMichRouteImport
-      parentRoute: typeof PortfolioRoute
-    }
-    '/portfolio/skills': {
-      id: '/portfolio/skills'
-      path: '/skills'
-      fullPath: '/portfolio/skills'
-      preLoaderRoute: typeof PortfolioSkillsRouteImport
-      parentRoute: typeof PortfolioRoute
-    }
-    '/portfolio/referenzen': {
-      id: '/portfolio/referenzen'
-      path: '/referenzen'
-      fullPath: '/portfolio/referenzen'
-      preLoaderRoute: typeof PortfolioReferenzenRouteImport
+    '/portfolio/impressum': {
+      id: '/portfolio/impressum'
+      path: '/impressum'
+      fullPath: '/portfolio/impressum'
+      preLoaderRoute: typeof PortfolioImpressumRouteImport
       parentRoute: typeof PortfolioRoute
     }
     '/portfolio/kontakt': {
@@ -180,11 +166,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioKontaktRouteImport
       parentRoute: typeof PortfolioRoute
     }
-    '/portfolio/impressum': {
-      id: '/portfolio/impressum'
-      path: '/impressum'
-      fullPath: '/portfolio/impressum'
-      preLoaderRoute: typeof PortfolioImpressumRouteImport
+    '/portfolio/referenzen': {
+      id: '/portfolio/referenzen'
+      path: '/referenzen'
+      fullPath: '/portfolio/referenzen'
+      preLoaderRoute: typeof PortfolioReferenzenRouteImport
+      parentRoute: typeof PortfolioRoute
+    }
+    '/portfolio/skills': {
+      id: '/portfolio/skills'
+      path: '/skills'
+      fullPath: '/portfolio/skills'
+      preLoaderRoute: typeof PortfolioSkillsRouteImport
+      parentRoute: typeof PortfolioRoute
+    }
+    '/portfolio/ueber-mich': {
+      id: '/portfolio/ueber-mich'
+      path: '/ueber-mich'
+      fullPath: '/portfolio/ueber-mich'
+      preLoaderRoute: typeof PortfolioUeberMichRouteImport
       parentRoute: typeof PortfolioRoute
     }
   }
