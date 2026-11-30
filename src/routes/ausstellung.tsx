@@ -537,7 +537,11 @@ function DoPage() {
         }
 
         .rp-card-img {
-          transition: opacity 0.3s ease;
+          transition: filter 0.25s ease, opacity 0.3s ease;
+        }
+
+        .rp-card:hover .rp-card-img {
+          filter: blur(4px);
         }
 
         .rp-card-bar {
