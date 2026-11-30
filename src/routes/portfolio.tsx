@@ -379,7 +379,7 @@ function BePage() {
               <ProjectRiskScanner />
             </WidgetContainer>
 
-            <nav className="flex flex-col gap-6">
+            <nav className="flex flex-col gap-3">
               {items.map((it) => (
                 <a
                   key={it.slug}
