@@ -103,8 +103,8 @@ const projects = [
   },
   { 
     client: "Messe München", 
-    idleNode: <img src={messeMuenchenLogo} alt="Messe München" className="h-10 md:h-10 w-full max-w-[110px] md:max-w-[140px] object-contain brightness-0 invert opacity-90" />,
-    clientNode: <img src={messeMuenchenLogo} alt="Messe München" className="h-9 md:h-14 w-full max-w-[130px] md:max-w-[200px] object-contain" />,
+    idleNode: <img src={messeMuenchenLogo} alt="Messe München" className="h-16 md:h-20 w-full max-w-[130px] md:max-w-[160px] object-contain brightness-0 invert opacity-90" />,
+    clientNode: <img src={messeMuenchenLogo} alt="Messe München" className="h-10 md:h-16 w-full max-w-[140px] md:max-w-[180px] object-contain" />,
     project: "Eröffnungsfeier neue Hallen 2018", 
     tasks: ["Projektmanagement", "Konzeption", "Detail-Planung", "Produktionsleitung", "Ausschreibungsbearbeitung", "Dienstleister-Handling", "Budget-Kontrolle"], 
     color: "text-[#004A99]", 
@@ -174,7 +174,7 @@ function HoverRevealGrid() {
           </div>
 
           {/* Pop-Out Overlay (Hover State) */}
-          <div className="absolute inset-4 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/95 p-3 md:py-5 md:px-6 opacity-0 shadow-[0_30px_60px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-all duration-[400ms] ease-[cubic-bezier(0.175,0.885,0.32,1.2)] group-hover:-inset-12 md:group-hover:-inset-16 lg:group-hover:-inset-20 group-hover:opacity-100 group-focus:-inset-12 md:group-focus:-inset-16 lg:group-focus:-inset-20 group-focus:opacity-100 pointer-events-none group-hover:pointer-events-auto group-focus:pointer-events-auto">
+          <div className="absolute inset-4 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/95 p-3 md:py-4 md:px-6 opacity-0 shadow-[0_30px_60px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-all duration-[400ms] ease-[cubic-bezier(0.175,0.885,0.32,1.2)] group-hover:-inset-12 md:group-hover:-inset-x-16 md:group-hover:-inset-y-20 lg:group-hover:-inset-x-20 lg:group-hover:-inset-y-24 group-hover:opacity-100 group-focus:-inset-12 md:group-focus:-inset-x-16 md:group-focus:-inset-y-20 lg:group-focus:-inset-x-20 lg:group-focus:-inset-y-24 group-focus:opacity-100 pointer-events-none group-hover:pointer-events-auto group-focus:pointer-events-auto">
             
             {/* Client Name in Full Color */}
             <span
