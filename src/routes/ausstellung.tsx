@@ -574,15 +574,14 @@ function DoPage() {
             0 0 9px rgba(230, 211, 92, 0.85),
             0 0 16px rgba(230, 211, 92, 0.5),
             0 0 24px rgba(230, 211, 92, 0.25);
-          transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transform: scale(1);
         }
 
         .rp-ochre-nav:hover {
-          background-color: rgba(230, 211, 92, 0.16);
-          color: #E6D35C;
-          box-shadow:
-            0 0 8px rgba(230, 211, 92, 0.45),
-            0 0 18px rgba(230, 211, 92, 0.25);
+          transform: scale(1.06);
+          background-color: #E6D35C;
+          color: #050504;
         }
 
         .rp-ochre-btn {
